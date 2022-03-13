@@ -687,7 +687,8 @@ require("fzf-lua").setup({
   previewers = {
     builtin = {
       extensions = {
-        ["png"] = { "viu" },
+        -- neovim terminal only supports `viu` block output
+        ["png"] = { "viu", "-b" },
         ["jpg"] = { "ueberzug" },
       }      
       -- When using 'ueberzug' we can also control the way images
