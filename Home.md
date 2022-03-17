@@ -40,6 +40,7 @@
     + [Disable or hide filename fuzzy search](#nth)
     + [How do I get maximum performance out of fzf-lua?](#max-perf)
     + [Can fzf-lua preview media files?](#media-preview)
+    + [A recommended workflow for big projects](#big-project-workflow)
 
 ## General
 ### <a id="what-is-fzf-lua">What is fzf-lua?</a>
@@ -730,3 +731,7 @@ Below is an example of using `ueberzug` with `cover` scaling:
 |PDF|[`pdftoppm`](https://github.com/davidben/poppler/blob/master/utils/pdftoppm.1)|:heavy_check_mark:|:heavy_check_mark:|
 |Font|[`fontpreview`](https://github.com/sdushantha/fontpreview)|:heavy_check_mark:|:heavy_check_mark:|
 |djvu|[`ddjvu`](http://djvu.sourceforge.net/doc/man/ddjvu.html)|:heavy_check_mark:|:heavy_check_mark:|
+
+### <a id="big-project-workflow">A recommended workflow for big projects</a>
+
+![CtrlGWorkflow](https://raw.githubusercontent.com/wiki/ibhagwan/fzf-lua/demo-ctrlg.gif)
