@@ -2,6 +2,8 @@
 
 <!-- ![](https://raw.githubusercontent.com/wiki/ibhagwan/fzf-lua/demo.gif) -->
 
+[**Click here for ADVANCED CUSTOMIZATION / API DOCS**](Advanced)
+
 ## FAQ
 
 - **General**
@@ -245,7 +247,7 @@ The default previewer for files uses neovim's floating win, if you wish to use
 
 To change the location of the preview window, set the `winopts.preview.layout`
 option, valid values are `vertical`, `horizontal` and `flex`, when set to `flex`
-the layout will dynamically switch between `vertical` and horizontal based on
+the layout will dynamically switch between vertical and horizontal based on
 the number of available columns in conjunction with the `flip_columns` option.
 E.g. when `flip_columns = 120` the layout will be set to `vertical` (i.e.
 preview on the bottom) when screen size is less than 120 columns or `horizontal`
