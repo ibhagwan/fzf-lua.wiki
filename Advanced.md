@@ -46,6 +46,11 @@ for all possible options, partial list below:
   - `fn_transform`: only called when content is of type `string`, a function
   that transforms each output line, can be used to add coloring, text
   manipulation, etc.
+  - `silent_fail` [default: `true`]: when a shell command exist with an error
+  code (e.g. a failed `rg` search), fzf will print `[Command failed: <command>]`
+  to the info line, this can sometimes be confusing with fzf-lua as some
+  commands are used inside a `neovim --headless` wrapper, set this to `false`
+  to display the failed message
 
 ### <a id="fzf-exec-cont-tbl">Lua table as contents</a>
 
@@ -214,7 +219,7 @@ require'fzf-lua'.fzf_exec("ls", {
 ### <a id="fzf-exec-dir-switch">Example: directory switcher</a>
 
 Tying it all together, let's create a colored directory switcher, our provider
-should recursively search all subdirectories using `find` and `cd` into the
+should recursively search all subdirectories using `fd` and `cd` into the
 selected directory:
 ```lua
 _G.fzf_dirs = function(opts)
@@ -229,7 +234,7 @@ _G.fzf_dirs = function(opts)
       vim.cmd("cd " .. selected[1])
     end
   }
-  fzf_lua.fzf_exec("find -type d", opts)
+  fzf_lua.fzf_exec("fd --type d", opts)
 end
 
 -- map our provider to a user command ':Directories'
@@ -411,10 +416,11 @@ code base.
 
 By default the query is appended (with a space) after the command string, if
 you wish to have the query somewhere before EOL use `<query>` as placeholder,
-e.g.:
+the example below redirects stderr to `/dev/null` to prevent fzf from
+displaying the `rg` error messages:
 
 ```lua
-:lua require'fzf-lua'.fzf_live("rg --column --color=always -- <query> || true")
+:lua require'fzf-lua'.fzf_live("rg --column --color=always -- <query> 2>/dev/null")
 ```
 
 ### <a id="fzf-live-cont-cmd-trans">Interactive shell command with transformation</a>
@@ -442,7 +448,7 @@ require'fzf-lua'.fzf_live(
   end,
   {
     fn_transform = function(x)
-      return require'fzf-lua'.make_entry.file(x, {git_icons=true, color_icons=true})
+      return require'fzf-lua'.make_entry.file(x, {file_icons=true, color_icons=true})
     end,
     exec_empty_query = true,
   }
