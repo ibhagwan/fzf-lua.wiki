@@ -513,8 +513,8 @@ require'fzf-lua'.fzf_live(
       ['--delimiter'] = ':',
       ['--preview-window'] = 'nohidden,down,60%,border-top,+{3}+3/3,~3',
     },
-    preview = vim.fn.shellescape("git show {1}:{2} | " ..
-      "bat --style=default --color=always --file-name={2} --highlight-line={3}"),
+    preview = "git show {1}:{2} | " ..
+      "bat --style=default --color=always --file-name={2} --highlight-line={3}",
   }
 )
 ```
@@ -540,6 +540,9 @@ forward and similar to the way you'd setup fzf in the shell.
 
 The example below lists files in the current directory and uses `cat` for
 preview:
+
+> Note that when supplying a preview command through `fzf_opts` (as opposed to
+> `opts.preview`) we need to shell escape the command
 
 ```lua
 require'fzf-lua'.fzf_exec("rg --files", {
