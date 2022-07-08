@@ -29,6 +29,7 @@
 - **Misc**
     + [Set current working directory for providers](#cwd)
     + [How do I exclude paths (e.g. 'node_modules')?](#exclude-paths)
+    + [How do I ignore specific file patterns?](#file-ignore-patterns)
     + [What does `multiprocess` do?](#multiprocess)
     + [How can I use custom devicons with `multiprocess`](#multiprocess-devicons)
     + [What's the difference between `grep` and `live_grep`?](#grep-vs-live-grep)
@@ -439,14 +440,81 @@ Setting the `cmd` option will override the underlying command:
 ```
 
 >Alternatively, you can also modify the default auto-detect options:
->- `files` prioritizes `fd` over `find`, default options can be modified by
->setting `files.fd_opts` or `files.find_opts` respectively.
->- `*grep` prioritizes `rg` over `grep`, default options can be modified by
->setting `grep.rg_opts` or `grep.grep_opts` respectively.
+>- `files` prioritizes `fd` over `rg --files` over `find`, default options can
+>be modified by setting `files.{fd|rg|find}_opts` respectively.
+>- `grep` prioritizes `rg` over `grep`, default options can be modified by
+>setting `grep.{rg|grep|_opts` respectively.
 >```lua
 >-- Note the omission of `fd`:
 >:lua require'fzf-lua'.files({ fd_opts = '--type f --exclude node_modules' })
 >```
+
+
+We can also exclude some more complex regex patterns by either piping a filter
+command to `files.cmd` or using `grep.filter`. The below example excludes `.lua`
+files:
+```lua
+-- use `grep -P` for perl regex syntax
+:lua require'fzf-lua'.files({ cmd = "fd --type f | rg -v '\\.lua$'" })
+:lua require'fzf-lua'.files({ cmd = "fd --type f | grep -v -P '\\.lua$'" })
+```
+
+However, we cannot do this with `grep` because the search string is appended
+after the `cmd` argument, we use the `filter` option to achieve the same
+result:
+> Note the omission of the `$` sign as the regex is performed on the entire
+> line including the matching text so the filename is in not at the end of the
+> line
+```lua
+:lua require'fzf-lua'.live_grep({ filter = "rg -v '\\.lua'", debug=true})
+```
+
+### <a id="file-ignore-patterns">How do I ignore specific file patterns?</a>
+
+Excluding paths as explained above is the preferred and most performant way as
+it reduces the amount of lines fzf-lua needs to process but it won't work on
+file based providers where a command is not used (e.g. `oldfiles`, `lsp_xxx`,
+etc).
+
+In addition, sometimes a different approach is needed and you might want to
+ignore ceratin file patterns globally, for this we have `file_ignore_patterns`,
+a simple array of
+[lua pattern matching](https://riptutorial.com/lua/example/20315/lua-pattern-matching)
+strings which can be set globally, per provider or sent directly in the call
+arguments.
+
+> **Note:** `file_ignore_patterns` affects all file based providers: `files`,
+> `grep|live_grep`, `git_files`, `git_status`, `diagnostics`, `lsp_XXX`, `args`,
+> `oldfiles`, `quickfix`, `loclist`, `dap_breakpoints`
+
+As a global setting:
+```lua
+require'fzf-lua'.setup {
+  -- ignore all '.lua' and '.vim' files
+  file_ignore_patterns = { "%.lua$", "%.vim$" }
+}
+```
+
+As a provider setting:
+```lua
+require'fzf-lua'.setup {
+  files = {
+    prompt = "Files> ", 
+    file_ignore_patterns = { "%.lua$", "%.vim$" },
+  }
+}
+```
+
+Directly in a call:
+```lua
+-- ignore all files that start with a '/'
+:lua require'fzf-lua'.lsp_live_workspace_symbols({ file_ignore_patterns={ "^/" } })
+```
+
+> All of the above can be combined, you can have a global setting, provider
+> setting and call argument all at the same time, all 3 settings will be
+> merged at runtime into a single `file_ignore_patterns` array.
+
 
 ### <a id="multiprocess">What does `multiprocess` do?</a>
 
