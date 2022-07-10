@@ -19,6 +19,8 @@
 - [**Preview overview**](#preview-overview)
   + [Fzf native preview](#preview-fzf-native)
   + [Neovim "builtin" preview](#preview-nvim-builtin)
+- [**User examples**](#user-examples)
+  + [Explore changes from a git branch](#user-examples)
 
 
 ## <a id="fzf-exec-api">API Basics: `fzf_exec`</a>
@@ -640,4 +642,55 @@ Another example, live `rg` matches with lines and columns:
 
 ```lua
 :lua require'fzf-lua'.fzf_live("rg --column --color=always", { previewer = "builtin" })
+```
+
+## <a id="user-examples">User Examples</a>
+
+### <a id="branch-files">Explore changes from a git branch</a>
+
+Credit to @pure-bliss who came up with the idea, described in more detail in
+[#471](https://github.com/ibhagwan/fzf-lua/issues/471).
+
+A user command, `:ListFilesFromBranch` that autocompletes branch names from
+the current repo, opening the interface lists all files from a specific branch
+with a preview showing the diff against `HEAD` (powered by
+[`dandavison/delta`](https://github.com/dandavison/delta)), pressing `ctrl-v`
+on a file will open a diff using
+[`vim-fugitve`](https://github.com/tpope/vim-fugitive)'s `:Gvsplit`:
+
+```lua
+vim.api.nvim_create_user_command(
+  'ListFilesFromBranch',
+  function(opts)
+    require 'fzf-lua'.files({
+      cmd = "git ls-tree -r --name-only " .. opts.args,
+      prompt = opts.args .. "> ",
+      actions = {
+        ['default'] = false,
+        ['ctrl-s'] = false,
+        ['ctrl-v'] = function(selected, o)
+          local file = require'fzf-lua'.path.entry_to_file(selected[1], o)
+          local cmd = string.format("Gvsplit %s:%s", opts.args, file.path)
+          vim.cmd(cmd)
+        end,
+      },
+      previewer = false,
+      preview = require'fzf-lua'.shell.raw_preview_action_cmd(function(items)
+        local file = require'fzf-lua'.path.entry_to_file(items[1])
+        return string.format("git diff %s HEAD -- %s | delta", opts.args, file.path)
+      end)
+    })
+  end,
+  {
+    nargs = 1,
+    force = true,
+    complete = function()
+      local branches = vim.fn.systemlist("git branch --all --sort=-committerdate")
+      if vim.v.shell_error == 0 then
+        return vim.tbl_map(function(x)
+          return x:match("[^%s%*]+"):gsub("^remotes/", "")
+        end, branches)
+      end
+    end,
+  })
 ```
