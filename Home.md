@@ -23,6 +23,7 @@
     + [How do I change the colors of the fzf popup window?](#window-colors)
     + [Can I use fzf-lua in a split instead of a window?](#split-layout)
     + [Icon padding for terminals with double width icon support](#icon-padding)
+    + [Auto redraw when neovim window is resized](#auto-redraw)
 - **Keybinds**
     + [How do I set custom keybinds?](#custom-keybinds)
     + [How do I set custom actions?](#custom-actions)
@@ -318,6 +319,27 @@ can cause the edge of wide icons to be cut off, this can be solved with the
 ```lua
 require("fzf-lua").setup({
   file_icon_padding = ' ',
+})
+```
+
+### <a id="auto-redraw">Auto redraw when neovim window is resized</a>
+
+FzfLua will automatically redraw when the neovim window size changes and the
+`VimResized` event is triggered.
+
+If for some reason you still need manually redraw the fzf-lua window you can
+call `:FzfLua redraw` or `:lua require'fzf-lua'.redraw()` to manually trigger
+the redraw.
+> **NOTE:** fzf-lua is a terminal window, you need to first press `<C-\>C-n>` to
+> get to `Normal` mode before you can issue the `:FzfLua ...` command.
+
+You can also use an autocmd to trigger an automatic redraw once certain events
+happen, below is an equivalent of the buffer local autocmd setup by fzf-lua:
+
+```lua
+vim.api.nvim_create_autocmd("VimResized", {
+  pattern = '*',   
+  command = 'lua require("fzf-lua").redraw()'
 })
 ```
 
