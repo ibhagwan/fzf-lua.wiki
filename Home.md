@@ -12,6 +12,7 @@
     + [Does fzf-lua require or conflict with `fzf`/`fzf.vim`?](#conflict-fzf.vim)
     + [What's the difference between `fzf-lua` and `telescope.nvim`?](#differences-telescope.nvim)
     + [What's the recommended setup?](#recommended-setup)
+    + [How can I quickly test fzf-lua with minimal init?](#minimal-init)
 - **Customization**
     + [**READ THIS TO UNDERSTAND CUSTOMIZATION**](#customization)
 - **Appearance**
@@ -159,6 +160,58 @@ If you're using [`vim-plug`](https://github.com/junegunn/vim-plug):
 Plug 'ibhagwan/fzf-lua'
 Plug 'kyazdani42/nvim-web-devicons'
 ```
+### <a id="minimal-init">How can I quickly test fzf-lua with minimal init?</a>
+
+There are two ways of testing fzf-lua with minimal init:
+
+#### Using `scripts/mini.sh` (recommended)
+
+```sh
+❯ sh -c "$(curl -s https://raw.githubusercontent.com/ibhagwan/fzf-lua/main/scripts/mini.sh)"
+```
+
+> **NOTES:**
+> - Creates a sandbox environment for neovim under the OS temp dir (i.e.
+>   `/tmp/fzf-lua.tmp/`)
+> - Also downloads `nvim-web-devicons` so devicons integration can be tested
+> - Default binds:
+>   + `<C-k>`: `:FzfLua builtin`
+>   + `<C-p>`: `:FzfLua files`
+>   + `<F1>` : `:FzfLua help_tags`
+
+If you wish to modify the default `init.lua` and test your own version,
+download fzf-lua and run the script locally:
+```sh
+❯ git clone https://github.com/ibhagwan/fzf-lua.git
+❯ cd fzf-lua
+# optional: edit 'scripts/init.lua'
+# make sure to delete the previous sandbox (OSX will
+# be a different folder, use `mktemp -d` to discover)
+❯ rm -rf /tmp/fzf-lua.tmp
+❯ ./scripts/mini.sh
+```
+
+#### Using `scripts/minimal_init.lua` (the "old" method)
+
+Download (+modify setup) and run:
+```sh
+❯ curl -LO https://raw.githubusercontent.com/ibhagwan/fzf-lua/main/scripts/minimal_init.lua
+❯ nvim -u minimal_init.lua
+```
+Or run directly from github:
+```sh
+❯ nvim -u <((echo "lua << EOF") && (curl -s https://raw.githubusercontent.com/ibhagwan/fzf-lua/main/scripts/minimal_init.lua) && (echo "EOF"))
+```
+
+> **NOTES:**
+> - `nvim-web-devicons` is not used here, to test fzf-lua with devicons use
+>   `scripts/mini.sh`
+> - The script uses `packer.nvim` but does not remove your currently downloaded
+>   plugins, it does not load optional plugins or run `setup` for auto-loaded
+>   plugins, therefore plugin conflicts (although rare) can still happen
+> - Default binds:
+>   + `<C-p>`: `:FzfLua files`
+
 
 # <a id="customization">Customization</a>
 
