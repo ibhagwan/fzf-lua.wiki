@@ -28,6 +28,7 @@
 - **Keybinds**
     + [How do I set custom keybinds?](#custom-keybinds)
     + [How do I set custom actions?](#custom-actions)
+    + [How do I a history of input?](#custom-history)
 - **Misc**
     + [Set current working directory for providers](#cwd)
     + [How do I exclude paths (e.g. 'node_modules')?](#exclude-paths)
@@ -468,6 +469,21 @@ require 'fzf-lua'.setup({
 
 > Discussions in [#279](https://github.com/ibhagwan/fzf-lua/issues/279) and
   [#331](https://github.com/ibhagwan/fzf-lua/issues/331)
+
+### <a id="custom-history">How do I keep a history of input ?</a>
+
+Pass the `--history` flag to fzf additional flags as mentioned [here](https://github.com/ibhagwan/fzf-lua/issues/349#issuecomment-1046310229):
+```
+-- the folder must exist
+local fzf_history_dir = vim.fn.expand('~/.local/share/fzf-history')
+require('fzf-lua').setup{
+  -- [...]
+  fzf_opts = {
+     -- [...]
+     ['--history']     = fzf_history_dir .. '/' .. 'myhistory'
+  },
+}
+```
 
 ## Misc
 
