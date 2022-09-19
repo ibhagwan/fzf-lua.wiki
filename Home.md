@@ -28,7 +28,7 @@
 - **Keybinds**
     + [How do I set custom keybinds?](#custom-keybinds)
     + [How do I set custom actions?](#custom-actions)
-    + [How do I a history of input?](#custom-history)
+    + [How do I setup input history keybinds?](#custom-history)
 - **Misc**
     + [Set current working directory for providers](#cwd)
     + [How do I exclude paths (e.g. 'node_modules')?](#exclude-paths)
@@ -470,18 +470,41 @@ require 'fzf-lua'.setup({
 > Discussions in [#279](https://github.com/ibhagwan/fzf-lua/issues/279) and
   [#331](https://github.com/ibhagwan/fzf-lua/issues/331)
 
-### <a id="custom-history">How do I keep a history of input ?</a>
+### <a id="custom-history">How do I setup input history keybinds?</a>
 
-Pass the `--history` flag to fzf additional flags as mentioned [here](https://github.com/ibhagwan/fzf-lua/issues/349#issuecomment-1046310229):
-```
--- the folder must exist
-local fzf_history_dir = vim.fn.expand('~/.local/share/fzf-history')
+Fzf supports saving input history into a history file using `--history` flag.
+You can configure a history file globally or per provider. Once the `--history`
+flag is supplied fzf will automatically map `ctrl-{n|p}` to
+`{next|previous}-history`, you can change the default binds under `keymap.fzf`.
+
+Example #1: saving global input history under
+`~/.local/share/nvim/fzf-lua-history`:
+
+```lua
 require('fzf-lua').setup{
-  -- [...]
   fzf_opts = {
-     -- [...]
-     ['--history']     = fzf_history_dir .. '/' .. 'myhistory'
+    ['--history'] = vim.fn.stdpath("data") .. '/fzf-lua-history',
   },
+}
+```
+> **NOTE:** the directory must exist, so if you're using a custom folder make
+> sure the directory exists using `mkdir -p`.
+
+Example #2: saving a separate history file for `files|grep` under
+`~/.local/share/nvim/`:
+
+```lua
+require('fzf-lua').setup{
+  files = {
+    fzf_opts = {
+      ['--history'] = vim.fn.stdpath("data") .. '/fzf-lua-files-history',
+    },
+  },
+  grep = {
+    fzf_opts = {
+      ['--history'] = vim.fn.stdpath("data") .. '/fzf-lua-grep-history',
+    },
+  }
 }
 ```
 
