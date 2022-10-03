@@ -20,7 +20,8 @@
   + [Fzf native preview](#preview-fzf-native)
   + [Neovim "builtin" preview](#preview-nvim-builtin)
 - [**User examples**](#user-examples)
-  + [Explore changes from a git branch](#user-examples)
+  + [Explore changes from a git branch](#user-examples-issue-471)
+  + [Prioritize cwd when using `git_files`](#user-examples-issue-459)
 
 
 ## <a id="fzf-exec-api">API Basics: `fzf_exec`</a>
@@ -646,7 +647,7 @@ Another example, live `rg` matches with lines and columns:
 
 ## <a id="user-examples">User Examples</a>
 
-### <a id="branch-files">Explore changes from a git branch</a>
+### <a id="user-examples-issue-471">Explore changes from a git branch</a>
 
 Credit to @pure-bliss who came up with the idea, described in more detail in
 [#471](https://github.com/ibhagwan/fzf-lua/issues/471).
@@ -694,3 +695,37 @@ vim.api.nvim_create_user_command(
     end,
   })
 ```
+
+### <a id="user-examples-issue-459">Prioritize cwd when using `git_files`</a>
+
+Credit to @acro5piano for the original idea, described in more detail in
+[#459](https://github.com/ibhagwan/fzf-lua/issues/459).
+
+
+When working on a large codebase it can be desirable to prioritize the current
+working directory when opening `git_files`, this can be done by pre-filling
+the query prompt with the current working directory therefore "boosting" the
+results prefixed by `cwd`:
+
+
+```lua
+-- The reason I added  'opts' as a paraameter is so you can
+-- call this function with your own parameters / customizations
+-- for example: 'git_files_cwd_aware({ cwd = <another git repo> })'
+function M.git_files_cwd_aware(opts)
+  opts = opts or {}
+  local fzf_lua = require('fzf-lua')
+  -- git_root() will warn us if we're not inside a git repo
+  -- so we don't have to add another warning here, if
+  -- you want to avoid the error message change it to:
+  -- local git_root = fzf_lua.path.git_root(opts, true)
+  local git_root = fzf_lua.path.git_root(opts)
+  if not git_root then return end
+  local relative = fzf_lua.path.relative(vim.loop.cwd(), git_root)
+  opts.fzf_opts = { ['--query'] = git_root ~= relative and relative or nil }
+  return fzf_lua.git_files(opts)
+end
+```
+
+[<img src="https://user-images.githubusercontent.com/10719495/175505611-a594394c-3bcf-49bd-9f12-6f78d307f16e.gif" width="800">](https://user-images.githubusercontent.com/10719495/175505611-a594394c-3bcf-49bd-9f12-6f78d307f16e.gif)
+
