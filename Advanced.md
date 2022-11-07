@@ -709,7 +709,7 @@ results prefixed by `cwd`:
 
 
 ```lua
--- The reason I added  'opts' as a paraameter is so you can
+-- The reason I added  'opts' as a parameter is so you can
 -- call this function with your own parameters / customizations
 -- for example: 'git_files_cwd_aware({ cwd = <another git repo> })'
 function M.git_files_cwd_aware(opts)
