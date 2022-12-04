@@ -617,21 +617,16 @@ require'fzf-lua'.fzf_exec("rg --files", {
 
 Neovim's "builtin" previewer (which is used by default) is a neovim buffer
 inside a floating window, it's very versatile as almost anything is possible
-with it.
+with a bit of lua.
 
-The interface for the previewer requires more work to be exposed to the public
-as an API so for now I'll avoid writing examples for it as the code is likely
-to be changed in the future.
-
-However, there are pre-configured builtin previewers that you can use if your
-entires follow a specific format, the most common previewer, known as
+The builtin previewer comes with pre-configured builtin previewers that you can
+use if your entires follow a specific format, the most common previewer, known as
 "builtin" is capable of displaying neovim buffers, text files and even media
 files (using `ueberzug` or `viu`), using any of the pre-configured previewers
 is as easy as supplying the `previewer` option, the list of available
 previewer names can be found under `defaults.previewers`, see 
 [README.md#customization](https://github.com/ibhagwan/fzf-lua#customization)
 for the full list.
-
 
 The example below uses the "builtin" previewer to display files in the current
 directory:
@@ -640,9 +635,76 @@ directory:
 ```
 
 Another example, live `rg` matches with lines and columns:
-
 ```lua
 :lua require'fzf-lua'.fzf_live("rg --column --color=always", { previewer = "builtin" })
+```
+
+Anything else can be achieved by using the previewer API, below is a minimal example
+how to extend the "buffer or file" previewer for custom entry parsing:
+```lua
+local fzf_lua = require("fzf-lua")
+local builtin = require("fzf-lua.previewer.builtin")
+
+-- Inherit from the "buffer_or_file" previewer
+local MyPreviewer = builtin.buffer_or_file:extend()
+
+function MyPreviewer:new(o, opts, fzf_win)
+  MyPreviewer.super.new(self, o, opts, fzf_win)
+  setmetatable(self, MyPreviewer)
+  return self
+end
+
+function MyPreviewer:parse_entry(entry_str)
+  -- Assume an arbitrary entry in the format of 'file:line'
+  local path, line = entry_str:match("([^:]+):?(.*)")
+  return {
+    path = path,
+    line = tonumber(line) or 1,
+    col = 1,
+  }
+end
+
+fzf_lua.fzf_exec("rg --files", {
+  previewer = MyPreviewer,
+  prompt = "Select file> ",
+})
+```
+
+We can also populate the preview buffer with whatever content we wish by
+overwriting the `populate_preview_buf` function:
+```lua
+local fzf_lua = require("fzf-lua")
+local builtin = require("fzf-lua.previewer.builtin")
+
+-- Inherit from "base" instead of "buffer_or_file"
+local MyPreviewer = builtin.base:extend()
+
+function MyPreviewer:new(o, opts, fzf_win)
+  MyPreviewer.super.new(self, o, opts, fzf_win)
+  setmetatable(self, MyPreviewer)
+  return self
+end
+
+function MyPreviewer:populate_preview_buf(entry_str)
+  vim.api.nvim_buf_set_lines(self.preview_bufnr, 0, -1, false, {
+    string.format("SELECTED FILE: %s", entry_str)
+  })
+  self.win:update_scrollbar()
+end
+
+-- Disable line numbering and word wrap
+function MyPreviewer:gen_winopts()
+  local new_winopts = {
+    wrap    = false,
+    number  = false
+  }
+  return vim.tbl_extend("force", self.winopts, new_winopts)
+end
+
+fzf_lua.fzf_exec("rg --files", {
+  previewer = MyPreviewer,
+  prompt = "Select file> ",
+})
 ```
 
 ## <a id="user-examples">User Examples</a>
