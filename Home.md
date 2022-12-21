@@ -43,6 +43,7 @@
     + [Search results do not appear in the same order](#grep-sort-order)
     + [LSP: prevent window flashing when no results](#lsp-sync)
     + [LSP: jump to location for single result](#lsp-single-result)
+    + [LSP references: ignore current line](#lsp-ignore-current-line)
     + [Disable or hide filename fuzzy search](#nth)
     + [How do I get maximum performance out of fzf-lua?](#max-perf)
     + [Can fzf-lua preview media files?](#media-preview)
@@ -795,6 +796,15 @@ It's also possible to control how the single result action will behave:
   jump_to_single_result = true,
   jump_to_single_result_action = require('fzf-lua.actions').file_vsplit,
 })
+```
+
+### <a id="lsp-ignore-current-line">LSP references: ignore current line</a>
+
+When using `lsp_references` some users prefer to see "other references" only
+and ignore the current line, this is possible via:
+
+```lua
+:lua require("fzf-lua").lsp_references({ ignore_current_line = true })
 ```
 
 ### <a id="nth">Disable or hide filename fuzzy search</a>
