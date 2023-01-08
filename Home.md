@@ -40,6 +40,7 @@
     + [Can I continue from the last search?](#grep-resume)
     + [`live_grep` shows no results before I start typing](#live-grep-empty-query)
     + [Can I use ripgrep's `--iglob` option with `live_grep`?](#live-grep-glob)
+    + [How can I restrict grep search to certain files?](#glob-usage-example)
     + [Search results do not appear in the same order](#grep-sort-order)
     + [LSP: prevent window flashing when no results](#lsp-sync)
     + [LSP: jump to location for single result](#lsp-single-result)
@@ -740,14 +741,35 @@ Both `--glob` and `--iglob` are supported, the default options are under the
 ```lua
 require("fzf-lua").setup({
   grep = {
-    glob_flag           = "--iglob",  -- for case sensitive globs use '--glob'
-    glob_separator      = "%s%-%-"    -- query separator pattern (lua): ' --'
+    rg_glob         = true        -- enable glob parsing by default to all
+                                  -- grep providers? (default:false)
+    glob_flag       = "--iglob",  -- for case sensitive globs use '--glob'
+    glob_separator  = "%s%-%-"    -- query separator pattern (lua): ' --'
   }
 })
 ```
 
 For usage please refer to `man rg` as well as read
 [#167](https://github.com/ibhagwan/fzf-lua/issues/167#issuecomment-936682252)
+
+### <a id="glob-usage-example">How can I restrict grep search to certain files?</a>
+
+> **Note** restricting searches to file globs requires installing `rg`.
+
+Building on the above, either enable `rg_glob` to all providers an or use `live_grep_glob`
+and use the default separator ` --` (space dash dash) to separate the search query from the
+file glob specification:
+
+1. Open glob enabled live grep by executing `:FzfLua live_grep_glob`
+2. Type your search, separated by the glob_separator, e.g:
+`Rg> <search_term> -- <glob_spec1> <glob_spec2> ...`
+
+More specific examples:
+- Searching for all test files that import the `react-hooks` library assuming test files are
+named `<name>.spec.<ext>`: `Rg> @testing-library/react-hooks --*.spec.*`
+
+- Searching for all occurrences of the `Partial` utility in javascript and typescript files:
+`Rg> Partial --*.ts* *.js`
 
 ### <a id="grep-sort-order">Search results do not appear in the same order</a>
 
@@ -761,7 +783,6 @@ require("fzf-lua").setup({
   }
 })
 ```
-
 
 ### <a id="lsp-sync">LSP: prevent window flashing when no results</a>
 
