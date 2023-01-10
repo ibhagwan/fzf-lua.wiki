@@ -686,9 +686,11 @@ function MyPreviewer:new(o, opts, fzf_win)
 end
 
 function MyPreviewer:populate_preview_buf(entry_str)
-  vim.api.nvim_buf_set_lines(self.preview_bufnr, 0, -1, false, {
+  local tmpbuf = self:get_tmp_buffer()
+  vim.api.nvim_buf_set_lines(tmpbuf, 0, -1, false, {
     string.format("SELECTED FILE: %s", entry_str)
   })
+  self:set_preview_buf(tmpbuf)
   self.win:update_scrollbar()
 end
 
