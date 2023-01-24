@@ -510,7 +510,7 @@ which no longer exists in the working tree:
 > to understand the breakdown of the delimiter and preview parameters
 ```lua
 require'fzf-lua'.fzf_live(
-  "git grep --line-number --column --color=always <query> $(git rev-list --all)",
+  "git rev-list --all | xargs git grep --line-number --column --color=always <query>",
   {
     fzf_opts = {
       ['--delimiter'] = ':',
