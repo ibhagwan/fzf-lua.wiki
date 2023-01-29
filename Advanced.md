@@ -22,6 +22,7 @@
 - [**User examples**](#user-examples)
   + [Explore changes from a git branch](#user-examples-issue-471)
   + [Prioritize cwd when using `git_files`](#user-examples-issue-459)
+  + [nvim-possession](#nvim-possession)
 
 
 ## <a id="fzf-exec-api">API Basics: `fzf_exec`</a>
@@ -792,4 +793,42 @@ end
 ```
 
 [<img src="https://user-images.githubusercontent.com/10719495/175505611-a594394c-3bcf-49bd-9f12-6f78d307f16e.gif" width="800">](https://user-images.githubusercontent.com/10719495/175505611-a594394c-3bcf-49bd-9f12-6f78d307f16e.gif)
+
+
+### <a id="nvim-possession">nvim-possession</a>
+[nvim-possession](https://github.com/gennaro-tedesco/nvim-possession) is a minimally invasive session manager built on top of `fzf-lua`: it includes a more elaborate example to populate the in-built previewer with a generic function of the current fzf entry:
+
+```lua
+---@param file string (the selected fzf entry)
+M.session_files = function(file)
+  local lines = {}
+  local cwd, cwd_pat = "", "^cd%s*"
+  local buf_pat = "^badd%s*%+%d+%s*"
+  for line in io.lines(file) do
+    if string.find(line, cwd_pat) then
+      cwd = line:gsub("%p", "%%%1")
+    end
+    if string.find(line, buf_pat) then
+      lines[#lines + 1] = line
+    end
+  end
+  local buffers = {}
+  for k, v in pairs(lines) do
+    buffers[k] = v:gsub(buf_pat, ""):gsub(cwd:gsub("cd%s*", ""), ""):gsub("^/?%.?/", "")
+  end
+  return buffers
+end
+
+-- populate the session previewer with the aforementioned callback
+M.session_previewer.populate_preview_buf = function(self, entry_str)
+  local tmpbuf = self:get_tmp_buffer()
+  local files = M.session_files(entry_str)
+
+  vim.api.nvim_buf_set_lines(tmpbuf, 0, -1, false, files)
+  self:set_preview_buf(tmpbuf)
+  self.win:update_scrollbar()
+end
+```
+
+[<img src="https://user-images.githubusercontent.com/15387611/215354679-fe5d2654-304c-4c0a-911a-675081291176.gif" width="800">](https://user-images.githubusercontent.com/15387611/215354679-fe5d2654-304c-4c0a-911a-675081291176.gif)
 
