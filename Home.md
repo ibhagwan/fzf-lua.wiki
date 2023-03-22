@@ -265,9 +265,9 @@ finding an esoteric option (e.g. `live_grep({exec_empty_query=true})`)**
 ### <a id="window-size-and-pos">How do I change the window size and position</a>
 
 The window look and feel is controlled by 4 parameters, `winopts.height`,
-`winopts.width`, `winopts.row` and `winopts.col`, their values range from
-`0.0 - 1.0` and correspond with the available screen space based on nvim width
-(`vim.o.columns`)
+`winopts.width`, `winopts.row` and `winopts.col`, their values can either contain a range from
+`0.0 - 1.0` and correspond as a percentage of available screen space based on nvim width and height
+(`vim.o.columns`, `vim.o.lines`) or they can also accept a normal integer value indicating exact size.
 
 ### <a id="dynamic-window-size">Can I set the window size dynamically?</a>
 
