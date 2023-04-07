@@ -423,9 +423,9 @@ fzf_lua.setup({
   winopts = {
     on_create = function()
       -- creates a local buffer mapping translating <M-BS> to <C-u>
-      vim.api.nvim_buf_set_keymap(0, 't', '<M-BS>',
+      vim.keymap.set("t", "<M-BS>",
         "<cmd>lua vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes('<C-u>', true, false, true), 'n', true)<CR>",
-        {nowait = true, noremap = true})
+        {nowait = true, buffer = true})
 
     end
   }
