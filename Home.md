@@ -252,7 +252,7 @@ require("fzf-lua").setup({
 
 4. For dynamically generated arguments, options can also be defined as a function:
 ```lua
-:lua require("fzf-lua").files(function() return {show_cwd_header=true, cwd=vim.loop.cwd()} end)
+:lua require("fzf-lua").files(function() return {cwd_header=true, cwd=vim.loop.cwd()} end)
 ```
 
 > **Most options defaults can be found [on the project's main
