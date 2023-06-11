@@ -25,6 +25,7 @@
     + [Can I use fzf-lua in a split instead of a window?](#split-layout)
     + [Icon padding for terminals with double width icon support](#icon-padding)
     + [Auto redraw when neovim window is resized](#auto-redraw)
+    + [How do I disable current working dir in `files` prompt?](#files-cwd-prompt)
 - **Keybinds**
     + [How do I set custom keybinds?](#custom-keybinds)
     + [How do I set custom actions?](#custom-actions)
@@ -397,6 +398,15 @@ vim.api.nvim_create_autocmd("VimResized", {
   pattern = '*',   
   command = 'lua require("fzf-lua").redraw()'
 })
+```
+
+### <a id="files-cwd-prompt">How do I disable current working dir in `files` prompt?</a>
+
+```lua
+-- using the default prompt
+:lua require("fzf-lua").files({ cwd_prompt = false })
+-- using a custom prompt
+:lua require("fzf-lua").files({ cwd_prompt = false, prompt = 'Files❯ ' })
 ```
 
 ## Keybinds
