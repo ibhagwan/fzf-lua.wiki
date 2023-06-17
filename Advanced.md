@@ -8,6 +8,8 @@
   + [Supplying additional options](#fzf-exec-opts)
   + [Keybind handlers](#fzf-exec-acts)
   + [Action resume](#fzf-exec-act-resume)
+  + [Action reload](#fzf-exec-act-reload)
+  + [Action exec-silent](#fzf-exec-act-exec)
   + [Example: directory switcher](#fzf-exec-dir-switch)
 - [**"Live" queries: `fzf_live`**](#fzf-live-api)
   + [Lua table as contents](#fzf-live-cont-tbl)
@@ -210,11 +212,75 @@ require'fzf-lua'.fzf_exec("ls", {
   actions = {
     ['ctrl-x'] = {
       function(selected)
-        print("deleting:", selected[1])
-        -- uncomment to enable deletion
-        -- vim.fn.delete(selected[1])
+        for _, f in ipairs(selected) do
+          print("deleting:", f)
+          -- uncomment to enable deletion
+          -- vim.fn.delete(f)
+        end
       end,
       require'fzf-lua'.actions.resume
+    }
+  }
+})
+```
+
+### <a id="fzf-exec-act-reload">Action reload</a>
+
+For better UX it is possible to use fzf's `reload` binds in fzf-lua's actions, using a
+"reload" action  instead of `actions.resume` reloads the contents of fzf without restarting
+the process, it provides for a smoother UI (no refresh) and the selected item remains in place.
+
+To use "reload" actions, the following conditions must be met or **fzf-lua will automatically
+convert the "reload" action to "actions.resume"**:
+- fzf version >= `0.36` (skim is not supported)
+- `contents` of type `string` (i.e. a shell command)
+
+> **Note:** When the conditions above are met fzf-lua will try to automatically convert actions
+> that are defined as `{ <function>, actions.resume }` to a "reload" action
+
+
+To use a "reload" action define the `actions` as follows:
+```lua
+actions = {
+    ["<bind1>"] = { fn = function(selected) end, reload = true }
+    ["<bind2>"] = { fn = require'fzf-lua'.actions.file_edit, reload = true }
+}
+```
+
+Thus the [action resume](#fzf-exec-act-resume) would be converted to:
+```lua
+require'fzf-lua'.fzf_exec("ls", {
+  actions = {
+    ['ctrl-x'] = {
+      fn = function(selected)
+        for _, f in ipairs(selected) do
+          print("deleting:", f)
+          -- uncomment to enable deletion
+          -- vim.fn.delete(f)
+        end
+      end,
+      reload = true,
+    }
+  }
+})
+```
+
+### <a id="fzf-exec-act-exec">Action exec-silent</a>
+
+Similarly to [action reload](#fzf-exec-act-reload) it is also possible to use fzf's
+`exec-silent` binds in fzf-lua's actions.
+
+> Unlike "reload" actions this works with any fzf version **but not with skim**.
+
+Use the action `exec_silent` property to enable:
+```lua
+require'fzf-lua'.fzf_exec("ls", {
+  actions = {
+    ['ctrl-y'] = {
+      fn = function(selected)
+        print("exec:", selected[1])
+      end,
+      exec_silent = true,
     }
   }
 })
