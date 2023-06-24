@@ -26,6 +26,7 @@
     + [Icon padding for terminals with double width icon support](#icon-padding)
     + [Auto redraw when neovim window is resized](#auto-redraw)
     + [How do I disable current working dir in `files` prompt?](#files-cwd-prompt)
+    + [Automatic sizing of height/width of `vim.ui.select`](#ui-select-auto-size)
 - **Keybinds**
     + [How do I set custom keybinds?](#custom-keybinds)
     + [How do I set custom actions?](#custom-actions)
@@ -35,7 +36,6 @@
     + [How do I exclude paths (e.g. 'node_modules')?](#exclude-paths)
     + [How do I ignore specific file patterns?](#file-ignore-patterns)
     + [What does `multiprocess` do?](#multiprocess)
-    + [How can I use custom devicons with `multiprocess`](#multiprocess-devicons)
     + [What's the difference between `grep` and `live_grep`?](#grep-vs-live-grep)
     + [How can I simulate fzf.vim's `Rg` command?](#fzf-vim-rg)
     + [Can I continue from the last search?](#grep-resume)
@@ -409,6 +409,23 @@ vim.api.nvim_create_autocmd("VimResized", {
 :lua require("fzf-lua").files({ cwd_prompt = false, prompt = 'Files❯ ' })
 ```
 
+### <a id="ui-select-auto-size">Automatic sizing of height/width of `vim.ui.select`</a>
+
+> See [#793](https://github.com/ibhagwan/fzf-lua/issues/793) for more info
+
+```lua
+require("fzf-lua").register_ui_select(function(_, items)
+  local min_h, max_h = 0.15, 0.70
+  local h = (#items + 4) / vim.o.lines
+  if h < min_h then
+    h = min_h
+  elseif h > max_h then
+    h = max_h
+  end
+  return { winopts = { height = h, width = 0.60, row = 0.40 } }
+end)
+```
+
 ## Keybinds
 
 ### <a id="custom-keybinds">How do I set custom keybinds?</a>
@@ -666,18 +683,6 @@ option.
 > Unless you're having issues I highly recommend keeping the default
 > `multiprocess = true`. Also see the discussion how to debug multiprocess in
 > [What's the difference between `grep` and `live_grep`?](#grep-vs-live-grep)
-
-### <a id="multiprocess-devicons">How can I use custom devicons with `multiprocess`</a>
-
-As explained above, `multiprocess` requires loading devicons manually thus
-skipping any customization in your neovim init files, the solution for this as
-explained in [#311](https://github.com/ibhagwan/fzf-lua/issues/311) is
-to let fzf-lua know where your custom devicons setup function resides:
-```lua
-require'fzf-lua.config'._devicons_setup = "~/.config/nvim/lua/plugins/devicons.lua"
-```
-> Note that this requires to separate your devicons setup into it's own file
-> with no other `require` statements other than `require('nvim-web-devicons')`
 
 ### <a id="grep-vs-live-grep">What's the difference between `grep` and `live_grep`?</a>
 
