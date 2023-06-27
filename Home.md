@@ -15,6 +15,8 @@
     + [How can I quickly test fzf-lua with minimal init?](#minimal-init)
 - **Customization**
     + [**READ THIS TO UNDERSTAND CUSTOMIZATION**](#customization)
+- **Provider Options**
+    + [**Click here for all provider options documentation**](Options)
 - **Appearance**
     + [How do I change the window size and position?](#window-size-and-pos)
     + [Can I set the window size dynamically?](#dynamic-window-size)
@@ -657,7 +659,6 @@ Directly in a call:
 > All of the above can be combined, you can have a global setting, provider
 > setting and call argument all at the same time, all 3 settings will be
 > merged at runtime into a single `file_ignore_patterns` array.
-
 
 ### <a id="multiprocess">What does `multiprocess` do?</a>
 
