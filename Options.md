@@ -10,17 +10,25 @@ The below applies to buffer type providers, `files`, `grep`, etc
 ### <a id="buffer-options">Buffer Providers Options</a>
 
 The below applies to buffer type providers, `tabs`, `buffers`, `lines` and `blines`
-| Option | Value Type | Description |
-| ------ | ---------- | ----------- |
-show_unlisted|bool|Show unlisted buffers (e.g. 'help' buffers).
-show_unloaded|bool|Show unloaded buffers.
-ignore_current_buffer|bool|Don't show results from the currently active buffer.
-current_tab_only|bool|Only show results from buffers open in the current tab.
-no_term_buffers|bool|If `false`, show results from terminal buffers.
-cwd_only|bool|Only show results that are inside the current working directory.
-cwd|string \| nil|Only shows results that are inside the specified working directory.
+| Option | Type | Default | Description |
+| ------ | ---- | ------- | ----------- |
+`color_icons`|bool|`true`|Use color for icons.
+`cwd_only`|`bool`|`false`|Only include buffers from the current working directory.
+`cwd`|`string` \| `nil`|`nil`|Only include buffers from the specified working directory.
+`current_tab_only`|`bool`|`false`|Only include buffers from the current tab.
+`file_icons`|`bool`|`true`|Show file icons.
+`file_name_only`|`bool`|`false`|Only show the filename without the path.
+`fzf_opts`|`table`|`{ ["--tiebreak"] = "index" }`| Options to pass to fzf
+`ignore_current_buffer`|`bool`|`false`|Exclude the currently active buffer.
+`no_term_buffers`|`bool`|`false`|Exclude terminal buffers.
+`path_shorten`|`bool` \| `number`|`false`|Shorten the directory names in the file path
+`show_quickfix`|`bool`|`false`|Include the quickfix buffer.
+`show_unlisted`|`bool`|`false`|Include unlisted buffers (e.g. 'help' buffers).
+`show_unloaded`|`bool`|`true`|Include unloaded buffers.
+`sort_lastused`|`bool`|`true`|Sort the buffers by their last use.
 
-Below is an example usage of all the above:
+
+Below is an example usage of some of the above:
 
 ```lua
 require'fzf-lua'.setup {
