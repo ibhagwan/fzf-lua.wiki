@@ -361,8 +361,8 @@ run right before fzf-lua starts:
 require("fzf-lua").setup({
   winopts = {
     -- Use **only one** of the below options
-    split = "aboveleft new"   -- open in a bottom split
-    split = "belowright new"  -- open in a top split
+    split = "aboveleft new"   -- open in a top split
+    split = "belowright new"  -- open in a bottom split
     split = "aboveleft vnew"  -- open in a left split
     split = "belowright vnew" -- open in a right split
   }
