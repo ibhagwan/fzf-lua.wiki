@@ -57,6 +57,7 @@ for all possible options, partial list below:
   to the info line, this can sometimes be confusing with fzf-lua as some
   commands are used inside a `neovim --headless` wrapper, set this to `false`
   to display the failed message
+  - `debug` [default: `false`]: Boolean indicating if underlying fzf shell command should be `print`ed before execution.  (Can be viewed in `:messages`)
 
 ### <a id="fzf-exec-cont-tbl">Lua table as contents</a>
 
