@@ -742,7 +742,7 @@ the empty string search as well as excluding file names from fuzzy matching:
 Yes, both `grep` and `live_grep` can resume the last search:
 ```lua
 -- `live_grep` is also supported
-:lua require("fzf-lua").grep({ continue_last_search = true })
+:lua require("fzf-lua").grep({ resume = true })
 ```
 
 Alternatively you can also use `:FzfLua resume`.
