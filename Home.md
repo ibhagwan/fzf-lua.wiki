@@ -48,6 +48,7 @@
     + [LSP: prevent window flashing when no results](#lsp-sync)
     + [LSP: jump to location for single result](#lsp-single-result)
     + [LSP references: ignore current line](#lsp-ignore-current-line)
+    + [LSP references: ignore declaration](#lsp-ignore-declaration)
     + [Disable or hide filename fuzzy search](#nth)
     + [How do I get maximum performance out of fzf-lua?](#max-perf)
     + [Can fzf-lua preview media files?](#media-preview)
@@ -847,6 +848,14 @@ and ignore the current line, this is possible via:
 ```lua
 :lua require("fzf-lua").lsp_references({ ignore_current_line = true })
 ```
+
+### <a id="lsp-ignore-declaration">LSP references: ignore declaration</a>
+
+`lsp_references` can be configured to exclude declaration of current symbol from results:
+```lua
+:lua require("fzf-lua").lsp_references({ includeDeclaration = false })
+```
+Combined with `ignore_current_line = true`, it achieves "show other usages" behavior.
 
 ### <a id="nth">Disable or hide filename fuzzy search</a>
 
