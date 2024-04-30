@@ -290,7 +290,7 @@ require("fzf-lua").setup({
 
 ### <a id="fzf-layout">How do I change the layout of fzf and the preview window?</a>
 
-The appearance of fzf (input box location, colors, etc) by the fzf binary.
+The appearance of fzf (input box location, colors, etc) is controlled by the fzf binary.
 Fzf-lua exposes all fzf options through the config, `fzf_opts` can accept any
 fzf flag, `fzf_colors` controls the colors and `keymap.fzf` controls all binds
 that are native to fzf and the preview when using the native fzf previewer.
