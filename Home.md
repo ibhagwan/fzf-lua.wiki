@@ -64,7 +64,7 @@ Fzf-lua is a neovim (>0.5) plugin written in lua integrating
 
 `fzf` is described as a _general-purpose command line fuzzy finder_ meaning
 you can search any output using the fuzzy search algorithm. This opaque
-description hides an endless wealth of functionality from serching files,
+description hides an endless wealth of functionality from searching files,
 processes, command-line history and much more. fzf-lua aims to bring all this
 goodness to neovim.
 
