@@ -28,7 +28,7 @@ The below are additional options relevant to the `files` type provider.
 `git_icons` | `string` | `true` | show git icons?
 `file_icons` | `string` | `true` | show file icons?
 `color_icons` | `string` | `true` | colorize file|git icons
-`path_shorten` | `string|number` | `nil` | 'true' or number, shorten path?
+`path_shorten` | `string` \| `number` | `nil` | 'true' or number, shorten path?
 `cmd` | `string` | `nil` | executed command priority is 'cmd' (if exists) otherwise auto-detect prioritizes `fd`:`rg`:`find` default options are controlled by 'fd|rg|find|_opts' NOTE: 'find -printf' requires GNU find
 `find_opts` | `string` | `"-type f -not -path '*/\.git/*' -printf '%P\n'"` | options when using find
 `rg_opts` | `string` | `"--color=never --files --hidden --follow -g '!.git'"`| options when using ripgrep
