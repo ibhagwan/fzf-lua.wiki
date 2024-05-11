@@ -43,6 +43,7 @@
     + [Can I continue from the last search?](#grep-resume)
     + [`live_grep` shows no results before I start typing](#live-grep-empty-query)
     + [Can I use ripgrep's `--iglob` option with `live_grep`?](#live-grep-glob)
+    + [How can I send custom flags to ripgrep with `live_grep`?](#live-grep-custom)
     + [How can I restrict grep search to certain files?](#glob-usage-example)
     + [Search results do not appear in the same order](#grep-sort-order)
     + [LSP: prevent window flashing when no results](#lsp-sync)
@@ -757,8 +758,7 @@ By default `live_grep` does not run an empty query unless:
 
 ### <a id="live-grep-glob">Can I use ripgrep's `--glob|iglob` option with `live_grep`?</a>
 
-Both `--glob` and `--iglob` are supported, the default options are under the
-`grep` provider:
+Both `--glob` and `--iglob` are supported, the default options are under the `grep` provider:
 ```lua
 require("fzf-lua").setup({
   grep = {
@@ -770,8 +770,79 @@ require("fzf-lua").setup({
 })
 ```
 
-For usage please refer to `man rg` as well as read
-[#167](https://github.com/ibhagwan/fzf-lua/issues/167#issuecomment-936682252)
+Setting `rg_glob=true` instructs fzf-lua to parse the search query (regex) and look for the
+separator, anything after the separator will be converted to a separate glob flag, few examples:
+
+Search for all lines starting with `foo` within `*.lua` files:
+```
+*Rg> ^foo -- *.lua
+```
+> Generates the below underlying command:
+> ```sh
+> rg ${rg_opts} --iglob *.lua -e "^foo"
+> ```
+
+Search for all lines starting with `foo` within `*.lua` files, exclude `*spec*` files:
+```
+*Rg> ^foo -- *.lua !*spec*
+```
+> Generates the below underlying command:
+> ```sh
+> rg ${rg_opts} --iglob *.lua --iglob !*spec* -e "^foo"
+> ```
+
+Once `rg_glob=true` we aren't limited to `live_grep`, any search regex is parsed for a separator
+and uses the same logic so we can use globs in `grep` directly:
+```lua
+:lua require("fzf-lua").grep({ no_esc=true, search="foo -- *.lua" })
+```
+
+Another example, from
+[issue #167](https://github.com/ibhagwan/fzf-lua/issues/167#issuecomment-936682252), shows how
+the underlying `rg` command (below the status line) changes with each keystroke and the generated
+glob arguments once the separator is detected:
+
+![167](https://user-images.githubusercontent.com/59988195/136248999-cab6e76e-ea63-4432-aa69-3d6c4b70eb32.gif)
+
+### <a id="live-grep-custom">How can I send custom flags to ripgrep with `live_grep`?</a>
+
+Using a custom `rg_glob_fn` we can build our own `live_grep_glob`, one such example would
+be sending any argument to `rg` similar to
+[telescope-live-grep-args.nvim](https://github.com/nvim-telescope/telescope-live-grep-args.nvim):
+
+```lua
+require("fzf-lua").setup({
+  grep = {
+    rg_glob = true,
+    -- first returned string is the new search query
+    -- second returned string are (optional) additional rg flags
+    -- @return string, string?
+    rg_glob_fn = function(query, opts)
+      local regex, flags = query:match("^(.-)%s%-%-(.*)$")
+      -- If no separator is detected will return the original query
+      return (regex or query), flags
+    end
+  }
+})
+```
+
+For example, sending the "word boundary" flag:
+```
+*Rg> ^foo -- --word-regexp --glob="*.lua"
+```
+> generates the below underlying command
+> ```sh
+> rg ${rg_opts} --word-regexp --glob="*.lua" -e "^foo"
+> ```
+
+Similar to the default glob search, once `rg_glob` is enabled we can use the new parser directly
+from `grep`:
+```lua
+:lua require("fzf-lua").grep({ no_esc=true, search="foo -- --word-regexp" })
+```
+
+For other examples of custom `rg_glob_fn` see
+[#373](https://github.com/ibhagwan/fzf-lua/issues/373#issuecomment-1079786343).
 
 ### <a id="glob-usage-example">How can I restrict grep search to certain files?</a>
 
