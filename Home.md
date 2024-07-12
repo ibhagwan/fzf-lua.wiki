@@ -1029,7 +1029,7 @@ Below is an example of using `ueberzug` with `cover` scaling:
 | Type | Name | Linux | Mac | Comments |
 | ---- | -----| ----- | --- | -------- |
 |Images|[`viu`](https://github.com/atanunq/viu)|:heavy_check_mark:|:heavy_check_mark:||
-|Images|[`ueberzug`](https://github.com/seebye/ueberzug)|:heavy_check_mark:|:x:|Requires X11|
+|Images|[`ueberzugpp`](https://github.com/jstkdng/ueberzugpp)|:heavy_check_mark:|:x:|Requires X11|
 |Images|[`termpix`](https://github.com/hopey-dishwasher/termpix)|:heavy_check_mark:|:heavy_check_mark:||
 |Images|[`kitty imgcat`](https://github.com/kovidgoyal/kitty)|:x:|:x:|Does not work inside neovim terminal, see https://github.com/kovidgoyal/kitty/issues/413|
 |Images|[`iTerm2 imgcat`](https://iterm2.com/3.2/documentation-utilities.html)|:x:|:x:|Does not work inside neovim terminal, see https://github.com/neovim/neovim/issues/4349|
