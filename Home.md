@@ -549,7 +549,7 @@ require('fzf-lua').setup{
 To replicate Telescope's `ctrl-q` behavior:
 
 ```lua
-require 'fzf-lua'.setup({
+require('fzf-lua').setup({
   grep = {
     actions = {
       ['ctrl-q'] = {
