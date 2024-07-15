@@ -33,6 +33,7 @@
     + [How do I set custom keybinds?](#custom-keybinds)
     + [How do I set custom actions?](#custom-actions)
     + [How do I setup input history keybinds?](#custom-history)
+    + [How do I send all grep results to quickfix list?](#quickfix-grep)
 - **Misc**
     + [Set current working directory for providers](#cwd)
     + [How do I exclude paths (e.g. 'node_modules')?](#exclude-paths)
@@ -544,6 +545,22 @@ require('fzf-lua').setup{
   }
 }
 ```
+### <a id="quickfix-grep">How do I send all grep results to quickfix list?</a>
+To replicate Telescope's `ctrl-q` behavior:
+
+```lua
+require 'fzf-lua'.setup({
+  grep = {
+    actions = {
+      ['ctrl-q'] = {
+        fn = actions.file_edit_or_qf, prefix = 'select-all+'
+      },
+    },
+  },
+})
+```
+
+> Discussions in [#324](https://github.com/ibhagwan/fzf-lua/issues/324), [#546](https://github.com/ibhagwan/fzf-lua/issues/546), [#1109](https://github.com/ibhagwan/fzf-lua/discussions/1109), [#1196](https://github.com/ibhagwan/fzf-lua/issues/1196)
 
 ## Misc
 
