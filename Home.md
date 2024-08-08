@@ -900,11 +900,11 @@ running async calls fzf-lua can't tell in advance if there will be any
 results hence when there are no results the window is flashing.
 
 It's possible to prevent the window from flashing by running in `sync` mode,
-to do so either define `lsp.sync = true` (globally) or send send `sync = true`
+to do so either define `lsp.async = false` (globally) or send send `async = false`
 with your LSP call, e.g.:
 
 ```lua
-:lua require("fzf-lua").lsp_code_actions({ sync = true })
+:lua require("fzf-lua").lsp_code_actions({ async = false })
 ```
 
 
