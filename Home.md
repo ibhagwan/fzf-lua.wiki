@@ -562,6 +562,8 @@ require('fzf-lua').setup({
 
 > Discussions in [#324](https://github.com/ibhagwan/fzf-lua/issues/324), [#546](https://github.com/ibhagwan/fzf-lua/issues/546), [#1109](https://github.com/ibhagwan/fzf-lua/discussions/1109), [#1196](https://github.com/ibhagwan/fzf-lua/issues/1196)
 
+> Note: Prefix requires at least fzf 0.53. If you're running Ubuntu 22.04 or similar, you need to install a newer release from github.
+
 ## Misc
 
 ### <a id="cwd">Set current working directory for providers</a>
