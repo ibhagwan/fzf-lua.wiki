@@ -13,6 +13,7 @@
     + [What's the difference between `fzf-lua` and `telescope.nvim`?](#differences-telescope.nvim)
     + [What's the recommended setup?](#recommended-setup)
     + [How can I quickly test fzf-lua with minimal init?](#minimal-init)
+    + [How to cycle among results?](#results-cycle)
 - **Customization**
     + [**READ THIS TO UNDERSTAND CUSTOMIZATION**](#customization)
 - **Provider Options**
@@ -220,6 +221,15 @@ Or run directly from github:
 >   plugins, therefore plugin conflicts (although rare) can still happen
 > - Default binds:
 >   + `<C-p>`: `:FzfLua files`
+
+
+### <a id="results-cycle">How to cycle among results?</a>
+
+```lua
+require('fzf-lua').setup {
+  fzf_opts = { ['--cycle'] = true }
+}
+```
 
 
 # <a id="customization">Customization</a>
