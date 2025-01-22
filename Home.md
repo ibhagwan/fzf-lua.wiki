@@ -790,10 +790,10 @@ Let's clarify with an example. Say we have opened the file `dummy.txt` in the bu
 
 The difference:
 
-- `grep_curbuf` dumps all the bufferlines in `fzf`, allowing you to fuzzy search. It is essentially `cat dummy.txt | fzf` if the current buffer contains `dummy.txt`.
-- `lgrep_curbuf` uses only `rg` and thus does no fuzzy finding.
+- `grep_curbuf` dumps all the bufferlines in `fzf`, allowing you to fuzzy search. It is essentially `cat dummy.txt | fzf --query 'in'`. The search term can be any string by which you want to fuzzy search.
+- `lgrep_curbuf` (live grep) uses only `grep` or `rg`. It does not fuzzy search, but searches by regex. It is essentially `grep --ignore-case 'in' dummy.txt` or `rg --ignore-case 'in' dummy.txt`. The search term has to be a valid regex.
 
-You can see this if you look for line 3 of `dummy.txt` in the results. `grep_curbuf` has line 3 because there is an `i` somewhere in the line followed by an `n` somewhere else in the line: not necessarily `in`, but fuzzy e.g. "_Et**i**am eget augue sed mag**n**a congue feugiat_". This line does not correspond with the regex `in` however and thus is line 3 not a result in `lgrep_curbuf` (live grep). It would be if the regex were something like `i.*n` instead of `in`.
+You can see this if you look for line 3 of `dummy.txt` in the results. `grep_curbuf` has line 3 because there is an `i` somewhere in the line followed by an `n` somewhere else in the line: not necessarily `in`, but fuzzy e.g. "Et**i**am eget augue sed mag**n**a congue feugiat". This line does not correspond with the regex `in` however and thus is line 3 not a result in `lgrep_curbuf` (live grep). It would be if the regex were the regex `i.*n` instead of `in`.
 
 ### <a id="fzf-vim-rg">How can I simulate fzf.vim's `Rg` command?</a>
 
