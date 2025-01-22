@@ -788,12 +788,12 @@ Let's clarify with an example. Say we have opened the file `dummy.txt` in the bu
 
     ![Screenshot_20250121_204204](https://github.com/user-attachments/assets/9949582d-bc44-4645-8674-7b5a40e2a9ce)
 
-The difference?
+The difference:
 
 - `grep_curbuf` dumps all the bufferlines in `fzf`, allowing you to fuzzy search. It is essentially `cat dummy.txt | fzf` if the current buffer contains `dummy.txt`.
 - `lgrep_curbuf` uses only `rg` and thus does no fuzzy finding.
 
-You can see this if you look for line 3 of `dummy.txt` in the results. `grep_curbuf` has line 3 because there is an `i` somewhere in the line followed by an `n` somewhere else in the line: not necessarily `in`, but fuzzy e.g. "_Et*i*am eget augue sed mag*n*a congue feugiat_". This line does not correspond with the regexp `in` however and thus is line 3 not a result in `lgrep_curbuf` (live grep). It would be if the regexp were something like `i.*n` instead of `in`.
+You can see this if you look for line 3 of `dummy.txt` in the results. `grep_curbuf` has line 3 because there is an `i` somewhere in the line followed by an `n` somewhere else in the line: not necessarily `in`, but fuzzy e.g. "_Et**i**am eget augue sed mag**n**a congue feugiat_". This line does not correspond with the regex `in` however and thus is line 3 not a result in `lgrep_curbuf` (live grep). It would be if the regex were something like `i.*n` instead of `in`.
 
 ### <a id="fzf-vim-rg">How can I simulate fzf.vim's `Rg` command?</a>
 
