@@ -751,6 +751,50 @@ word `now` limited to files which contain the word `which`:
 
 ![Glob](https://raw.githubusercontent.com/wiki/ibhagwan/fzf-lua/live_grep_glob.png)
 
+Let's clarify with an example. Say we have opened the file `dummy.txt` in the buffer:
+
+```txt
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    Sed sed diam auctor, feugiat justo id, congue nisi.
+    Quisque laoreet nisl vitae leo vehicula auctor.
+    Etiam eget augue sed magna congue feugiat.
+    In sed arcu tempus, euismod elit eget, vehicula sem.
+
+    Donec mattis arcu eget quam congue imperdiet.
+    Suspendisse ultricies justo at urna laoreet pretium.
+    Aliquam at augue dapibus, vestibulum risus sit amet, tincidunt quam.
+
+    Nullam quis mauris dictum, pharetra turpis id, fringilla lacus.
+    Proin sodales nibh nec finibus iaculis.
+    Etiam eget nunc ut elit elementum auctor nec eu ipsum.
+    Quisque imperdiet quam interdum, consequat ante dictum, porta tortor.
+    Duis ultrices libero at lorem eleifend, id dapibus arcu iaculis.
+
+    In efficitur leo commodo, tincidunt est vitae, efficitur lectus.
+    Suspendisse eu odio vitae risus sollicitudin tincidunt vehicula ac enim.
+    Morbi convallis purus sed mollis pellentesque.
+    Integer mattis elit id turpis tempus rutrum.
+
+    Quisque finibus mauris ut nisi scelerisque, a semper massa rutrum.
+```
+
+`fzf-lua` provides 2 ways to search inside the buffer: `grep_curbuf` and `lgrep_curbuf` (live grep). Here we try to search by the term `in`.
+
+- `grep_curbuf`
+
+    ![Screenshot_20250121_204231](https://github.com/user-attachments/assets/351670e1-dd63-429f-bab1-b8e564913f48)
+
+- `lgrep_curbuf`
+
+    ![Screenshot_20250121_204204](https://github.com/user-attachments/assets/9949582d-bc44-4645-8674-7b5a40e2a9ce)
+
+The difference?
+
+- `grep_curbuf` dumps all the bufferlines in `fzf`, allowing you to fuzzy search. It is essentially `cat dummy.txt | fzf` if the current buffer contains `dummy.txt`.
+- `lgrep_curbuf` uses only `rg` and thus does no fuzzy finding.
+
+You can see this if you look for line 3 of `dummy.txt` in the results. `grep_curbuf` has line 3 because there is an `i` somewhere in the line followed by an `n` somewhere else in the line: not necessarily `in`, but fuzzy e.g. "_Et*i*am eget augue sed mag*n*a congue feugiat_". This line does not correspond with the regexp `in` however and thus is line 3 not a result in `lgrep_curbuf` (live grep). It would be if the regexp were something like `i.*n` instead of `in`.
+
 ### <a id="fzf-vim-rg">How can I simulate fzf.vim's `Rg` command?</a>
 
 Unless a search term is specified, `Rg` feeds all lines of the project into fzf,
