@@ -971,7 +971,7 @@ result, if you wish to jump there immediately instead of opening the window
 run:
 
 ```lua
-:lua require("fzf-lua").lsp_definitions({ jump_to_single_result = true })
+:lua require("fzf-lua").lsp_definitions({ jump1 = true })
 ```
 
 It's also possible to control how the single result action will behave:
