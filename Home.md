@@ -560,19 +560,21 @@ To replicate Telescope's `ctrl-q` behavior:
 
 ```lua
 require('fzf-lua').setup({
-  grep = {
-    actions = {
-      ['ctrl-q'] = {
-        fn = actions.file_edit_or_qf, prefix = 'select-all+'
-      },
+    keymap = {
+        fzf = {
+            true,
+            -- Use <c-q> to select all items and add them to the quickfix list
+            ["ctrl-q"] = "select-all+accept",
+        },
     },
-  },
 })
 ```
 
-> Discussions in [#324](https://github.com/ibhagwan/fzf-lua/issues/324), [#546](https://github.com/ibhagwan/fzf-lua/issues/546), [#1109](https://github.com/ibhagwan/fzf-lua/discussions/1109), [#1196](https://github.com/ibhagwan/fzf-lua/issues/1196)
+> Discussions in [#324](https://github.com/ibhagwan/fzf-lua/issues/324), [#546](https://github.com/ibhagwan/fzf-lua/issues/546), [#1109](https://github.com/ibhagwan/fzf-lua/discussions/1109), [#1196](https://github.com/ibhagwan/fzf-lua/issues/1196), [#1211](https://github.com/ibhagwan/fzf-lua/discussions/1211), [#1676](https://github.com/ibhagwan/fzf-lua/discussions/1676)
 
-> Note: Prefix requires at least fzf 0.53. If you're running Ubuntu 22.04 or similar, you need to install a newer release from github.
+> Issues in [#324](https://github.com/ibhagwan/fzf-lua/issues/324), [#546](https://github.com/ibhagwan/fzf-lua/issues/546)
+
+> Note: Requires at least fzf 0.53.
 
 ## Misc
 
