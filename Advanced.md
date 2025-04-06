@@ -18,6 +18,8 @@
   + [Interactive shell command with transformation](#fzf-live-cont-cmd-trans)
   + [Example #1: "live" ripgrep](#fzf-live-live-rg)
   + [Example #2: "live" git-grep](#fzf-live-live-git)
+- [**Customizing Grep Commands with `fn_transform_cmd`**](#fn_transform_cmd)
+  + [Example: Custom glob parsing for git-grep](#fn_transform_cmd-example-git-grep)
 - [**Preview overview**](#preview-overview)
   + [Fzf native preview](#preview-fzf-native)
   + [Neovim "builtin" preview](#preview-nvim-builtin)
@@ -589,6 +591,74 @@ require'fzf-lua'.fzf_live(
   }
 )
 ```
+
+## <a id="fn_transform_cmd">Customizing Grep Commands with `fn_transform_cmd`</a>
+
+The `fn_transform_cmd` option allows for full customization of the grep command executed by fzf-lua.
+This enables advanced use cases such as adjusting the command structure, modifying or augmenting arguments, or dynamically transforming input based on the raw query string.
+
+The function receives the following arguments:
+
+```lua
+fn_transform_cmd = function(query, cmd, opts)
+  return cmd, query
+end
+```
+
+- `query`: the raw search string typed by the user, before any parsing or escaping
+- `cmd`: the command string defined by options
+- `opts`: the full options table passed into the picker
+
+It should return:
+
+- a new command string that will be executed
+- a search query string
+
+> [!WARNING]
+> This function runs in a headless Neovim subprocess.
+> Avoid using `require()` or relying on local Lua variables or closures from the main Neovim process—these will not be available and may cause hangs or errors.
+
+### <a id="fn_transform_cmd-example-git-grep">Example: Custom glob parsing for git-grep</a>
+
+This example demonstrates how to extend `git grep` to support glob patterns via the query string.
+It parses the user's input to extract both the search query and any glob patterns separated by `--`, and transforms them into proper `git` pathspecs (including support for `:(exclude)`).
+
+```lua
+require("fzf-lua").live_grep({
+  cmd = "git grep --ignore-case --extended-regexp --line-number --column --color=always --untracked",
+  fn_transform_cmd = function(query, cmd, _)
+    -- Extract search query and glob string separated by '--'
+    local search_query, glob_str = query:match("(.-)%s-%-%-(.*)")
+
+    if not glob_str then
+      return -- Fallback to original command if no glob string
+    end
+
+    -- Convert glob string into git-compatible pathspecs
+    local pathspecs = {}
+    for pattern in glob_str:gmatch("%S+") do
+      if pattern:sub(1, 1) == "!" then
+        -- Convert '!pattern' to git's exclude pathspec
+        table.insert(pathspecs, string.format("':(exclude)%s'", pattern:sub(2)))
+      else
+        table.insert(pathspecs, string.format("'%s'", pattern))
+      end
+    end
+
+    -- Compose the final git grep command
+    local new_cmd = string.format("%s %s %s", cmd, vim.fn.shellescape(search_query), table.concat(pathspecs, " "))
+    return new_cmd, search_query
+  end
+})
+```
+
+User input example:
+
+```
+myFunction -- *.lua !*test*
+```
+
+This input would be transformed into a `git grep` command that searches for `myFunction` only in files matching `*.lua` and excluding `*test*`.
 
 ## <a id="preview-overview">Preview overview</a>
 
