@@ -56,6 +56,7 @@
     + [How do I get maximum performance out of fzf-lua?](#max-perf)
     + [Can fzf-lua preview media files?](#media-preview)
     + [A recommended workflow for big projects](#big-project-workflow)
+    + [Prevent window flash during resize](#prevent-flash-resize)
 
 ## General
 ### <a id="what-is-fzf-lua">What is fzf-lua?</a>
@@ -1127,7 +1128,7 @@ Below is an example of using `ueberzug` with `cover` scaling:
 ![CtrlGWorkflow](https://raw.githubusercontent.com/wiki/ibhagwan/fzf-lua/demo-ctrlg.gif)
 
 
-### Prevent window flashing during window size change
+### <a id="prevent-flash-resize">Prevent window flashing during size change</a>
 
 With https://github.com/ibhagwan/fzf-lua/commit/addb648ffe152c353232e8a88ff1364cbcf1ed1b it's now possible to have a single-frame, correct render of the window with set size.
 
