@@ -1125,3 +1125,53 @@ Below is an example of using `ueberzug` with `cover` scaling:
 ### <a id="big-project-workflow">A recommended workflow for big projects</a>
 
 ![CtrlGWorkflow](https://raw.githubusercontent.com/wiki/ibhagwan/fzf-lua/demo-ctrlg.gif)
+
+
+### Prevent window flashing during window size change
+
+With https://github.com/ibhagwan/fzf-lua/commit/addb648ffe152c353232e8a88ff1364cbcf1ed1b it's now possible to have a single-frame, correct render of the window with set size.
+
+An example, for `:F files`
+
+```lua
+return {
+    "https://github.com/ibhagwan/fzf-lua",
+    lazy = false,
+    config = function()
+        _G.rendered = false
+        local fzf = require("fzf-lua")
+        fzf.setup({
+            files = {
+                git_icons = true,
+                cwd_header = false,
+                cwd_prompt = true,
+                winopts = {
+                    width = 0.5,
+                    height = 0.1,
+                    hide = true,
+                    on_close = function()
+                        _G.rendered = false
+                    end,
+                },
+                actions = {
+                    result = {
+                        fn = function(idx)
+                            if not _G.rendered then
+                                local fzf_match_cnt = tonumber(unpack(idx))
+                                local w = require('fzf-lua.utils').fzf_winobj()
+                                w._o.winopts.width = 0.5
+                                w._o.winopts.height = math.min(50, fzf_match_cnt + 1)
+                                w._o.winopts.hide = false
+                                w:redraw()
+                                _G.rendered = true
+                            end
+                        end,
+                        exec_silent = true,
+                        field_index = '$FZF_MATCH_COUNT',
+                    },
+                },
+            },
+    })
+    end
+}
+```
