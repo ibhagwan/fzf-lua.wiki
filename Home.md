@@ -57,6 +57,7 @@
     + [Can fzf-lua preview media files?](#media-preview)
     + [A recommended workflow for big projects](#big-project-workflow)
     + [Prevent window flash during resize](#prevent-flash-resize)
+    + [Workspace LSP symbols do not work](#lsp-workspace-wtf)
 
 ## General
 ### <a id="what-is-fzf-lua">What is fzf-lua?</a>
@@ -1176,3 +1177,12 @@ return {
     end
 }
 ```
+
+
+### <a id="lsp-workspace-wtf">Workspace LSP symbols do not work</a>
+
+You may encounter the error "`[Fzf-lua] No workspace symbols found`" and experience reset syntax highlighting in the current buffer, even with a connected and correctly configured LSP.
+
+This occurs because some language servers (e.g. `basedpyright`) require an initial query before returning results. In these cases, using `fzf.lsp_live_workspace_symbols()` should resolve the problem.
+
+Reference: [#1886](https://github.com/ibhagwan/fzf-lua/issues/1886)
