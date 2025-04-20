@@ -57,7 +57,7 @@
     + [Can fzf-lua preview media files?](#media-preview)
     + [A recommended workflow for big projects](#big-project-workflow)
     + [Prevent window flash during resize](#prevent-flash-resize)
-    + [Workspace LSP symbols do not work](#lsp-workspace-wtf)
+    + [Workspace LSP symbols do not work](#workspace-lsp-symbols-do-not-work)
 
 ## General
 ### <a id="what-is-fzf-lua">What is fzf-lua?</a>
