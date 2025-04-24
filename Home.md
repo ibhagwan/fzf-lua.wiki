@@ -970,7 +970,7 @@ with your LSP call, e.g.:
 
 ### <a id="lsp-single-result">LSP: jump to location for single result</a>
 
-When running `refernces|definitions` the LSP can sometimes return a single
+When running `references|definitions` the LSP can sometimes return a single
 result, if you wish to jump there immediately instead of opening the window
 run:
 
