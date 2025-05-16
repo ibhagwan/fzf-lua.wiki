@@ -1195,8 +1195,8 @@ Reference: [#1886](https://github.com/ibhagwan/fzf-lua/issues/1886)
 To integrate Harpoon with fzf-lua, add the following function to your Harpoon configuration:
 
 ```
-      {
-        "<leader>fe", -- modify this to whatever you prefer
+            {
+        "<leader>fe",
         function()
           local harpoon = require("harpoon")
           local fzf = require("fzf-lua")
@@ -1204,7 +1204,9 @@ To integrate Harpoon with fzf-lua, add the following function to your Harpoon co
           local items = {}
           for i = 1, list:length() do
             local item = list:get(i)
-            table.insert(items, string.format("%d: %s", i, item.value))
+            if item and item.value and item.value ~= "" then
+              table.insert(items, string.format("%d: %s", i, item.value)) -- skip empty lines if deletion didn't functional properly
+            end
           end
           fzf.fzf_exec(items, {
             prompt = "Harpoon Files> ",
@@ -1212,6 +1214,7 @@ To integrate Harpoon with fzf-lua, add the following function to your Harpoon co
               width = 0.4,
               height = 0.4,
             },
+
             fzf_opts = {
               ["--preview"] = "bat --style=numbers --color=always $(echo {} | sed 's/^\\([0-9]\\+\\): //')",
             },
@@ -1226,7 +1229,6 @@ To integrate Harpoon with fzf-lua, add the following function to your Harpoon co
                 local idx = tonumber(selected[1]:match("^(%d+):"))
                 if idx then
                   local item = list:get(idx)
-                  print("Removing:", item.value)
                   list:remove(item)
                 end
               end,
@@ -1235,6 +1237,7 @@ To integrate Harpoon with fzf-lua, add the following function to your Harpoon co
         end,
         desc = "Harpoon FZF Menu",
       },
+
 ```
 
 This will provide a more beautiful picker, while keeping its original functionality: you can remove Harpoon'd files with ctrl-d. 
