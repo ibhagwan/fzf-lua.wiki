@@ -58,6 +58,7 @@
     + [A recommended workflow for big projects](#big-project-workflow)
     + [Prevent window flash during resize](#prevent-flash-resize)
     + [Workspace LSP symbols do not work](#workspace-lsp-symbols-do-not-work)
+    + [How can I show harpoon files with the fzf-lua picker?](#harpoon-picker)
 
 ## General
 ### <a id="what-is-fzf-lua">What is fzf-lua?</a>
@@ -1186,3 +1187,56 @@ You may encounter the error "`[Fzf-lua] No workspace symbols found`" and experie
 This occurs because some language servers (e.g. `basedpyright`) require an initial query before returning results. In these cases, using `fzf.lsp_live_workspace_symbols()` should resolve the problem.
 
 Reference: [#1886](https://github.com/ibhagwan/fzf-lua/issues/1886)
+
+### <a id="harpoon-picker">How can I show harpoon files with the fzf-lua picker?</a>
+
+![image](https://github.com/user-attachments/assets/8b96828e-01d6-4d4d-8a8b-bb85d0ab8797)
+
+To integrate Harpoon with fzf-lua, add the following function to your Harpoon configuration:
+
+```
+      {
+        "<leader>fe", -- modify this to whatever you prefer
+        function()
+          local harpoon = require("harpoon")
+          local fzf = require("fzf-lua")
+          local list = harpoon:list()
+          local items = {}
+          for i = 1, list:length() do
+            local item = list:get(i)
+            table.insert(items, string.format("%d: %s", i, item.value))
+          end
+          fzf.fzf_exec(items, {
+            prompt = "Harpoon Files> ",
+            winopts = {
+              width = 0.4,
+              height = 0.4,
+            },
+            fzf_opts = {
+              ["--preview"] = "bat --style=numbers --color=always $(echo {} | sed 's/^\\([0-9]\\+\\): //')",
+            },
+            actions = {
+              ["default"] = function(selected)
+                local idx = tonumber(selected[1]:match("^(%d+):"))
+                if idx then
+                  list:select(idx)
+                end
+              end,
+              ["ctrl-d"] = function(selected)
+                local idx = tonumber(selected[1]:match("^(%d+):"))
+                if idx then
+                  local item = list:get(idx)
+                  print("Removing:", item.value)
+                  list:remove(item)
+                end
+              end,
+            },
+          })
+        end,
+        desc = "Harpoon FZF Menu",
+      },
+```
+
+This will provide a more beautiful picker, while keeping its original functionality: you can remove Harpoon'd files with ctrl-d. 
+
+
