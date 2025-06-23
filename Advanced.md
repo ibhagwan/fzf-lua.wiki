@@ -843,7 +843,7 @@ function MyPreviewer:populate_preview_buf(entry_str)
     string.format("SELECTED FILE: %s", entry_str)
   })
   self:set_preview_buf(tmpbuf)
-  self.win:update_scrollbar()
+  self.win:update_preview_scrollbar()
 end
 
 -- Disable line numbering and word wrap
@@ -985,7 +985,7 @@ M.session_previewer.populate_preview_buf = function(self, entry_str)
 
   vim.api.nvim_buf_set_lines(tmpbuf, 0, -1, false, files)
   self:set_preview_buf(tmpbuf)
-  self.win:update_scrollbar()
+  self.win:update_preview_scrollbar()
 end
 ```
 
