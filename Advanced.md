@@ -90,22 +90,20 @@ before the fzf interface opens, fortunately, this is quite easy to solve using
 lua coroutines:
 
 ```lua
-require'fzf-lua'.fzf_exec(function(fzf_cb)
-  coroutine.wrap(function()
-    local co = coroutine.running()
-    for i=1,1234567 do
-      -- coroutine.resume only gets called once uv.write completes
-      fzf_cb(i, function() coroutine.resume(co) end)
-      -- wait here until 'coroutine.resume' is called which only happens
-      -- once 'uv.write' completes (i.e. the line was written into fzf)
-      -- this frees neovim to respond and open the UI
-      coroutine.yield()
-    end
-    -- signal EOF to fzf and close the named pipe
-    -- this also stops the fzf "loading" indicator
-    fzf_cb()
-  end)()
-end)
+require'fzf-lua'.fzf_exec(coroutine.wrap(function(fzf_cb)
+  local co = coroutine.running()
+  for i=1,1234567 do
+    -- coroutine.resume only gets called once uv.write completes
+    fzf_cb(i, function() coroutine.resume(co) end)
+    -- wait here until 'coroutine.resume' is called which only happens
+    -- once 'uv.write' completes (i.e. the line was written into fzf)
+    -- this frees neovim to respond and open the UI
+    coroutine.yield()
+  end
+  -- signal EOF to fzf and close the named pipe
+  -- this also stops the fzf "loading" indicator
+  fzf_cb()
+end))
 ```
 
 **Note:** that due to `coroutine.yield()`, any call inside the loop to
@@ -118,20 +116,18 @@ However, we can use `vim.schedule` as a workaround to wrap the contents inside
 our loop. The example below lists all buffers (prepended with their buffer
 number):
 ```lua
-require'fzf-lua'.fzf_exec(function(fzf_cb)
-  coroutine.wrap(function()
-    local co = coroutine.running()
-    for _, b in ipairs(vim.api.nvim_list_bufs()) do
-      vim.schedule(function()
-        local name = vim.api.nvim_buf_get_name(b)
-        name = #name>0 and name or "[No Name]"
-        fzf_cb(b..":"..name, function() coroutine.resume(co) end)
-      end)
-      coroutine.yield()
-    end
-    fzf_cb()
-  end)()
-end)
+require "fzf-lua".fzf_exec(coroutine.wrap(function(fzf_cb)
+  local co = coroutine.running()
+  for _, b in ipairs(vim.api.nvim_list_bufs()) do
+    vim.schedule(function()
+      local name = vim.api.nvim_buf_get_name(b)
+      name = #name > 0 and name or "[No Name]"
+      fzf_cb(b .. ":" .. name, function() coroutine.resume(co) end)
+    end)
+    coroutine.yield()
+  end
+  fzf_cb()
+end))
 ```
 
 ### <a id="fzf-exec-cont-cmd">Piped shell command</a>
@@ -157,10 +153,12 @@ require'fzf-lua'.fzf_exec("ls", {
 
 We can also use fzf-lua's `make_entry` to add colorful icons to the output:
 ```lua
-require'fzf-lua'.fzf_exec("rg --files", {
+require 'fzf-lua'.fzf_exec("rg --files", {
+  file_icons = true, -- Tells fzf-lua to load the file icon sets
+                     -- can also be set to "mini" for "mini.icons"
   fn_transform = function(x)
-    return require'fzf-lua'.make_entry.file(x, {file_icons=true, color_icons=true})
-  end
+    return FzfLua.make_entry.file(x, { file_icons = true, color_icons = true })
+  end,
 })
 ```
 
@@ -357,13 +355,6 @@ fzf_live = function(contents, [opts])
   displaying error messages that are sent to `stderr`, set to `true` this
   option appends `2>&1` to the shell command so error messages are treated
   as entries by fzf making sure a clear error message is displayed.
-  - `func_async_callback` [default:`true`]: when using a `function` for
-  cotents, fzf-lua will "coroutinify" the callbacks to prevent UI hickups
-  while reducing mental overhead of having to write the coroutine code.
-  That's not always desireable as it can cause error neovim error E5560
-  when calling vimL functions (`vim.fn`) or `vim.api`. Set to `false` to
-  prevent fzf-lua from using coroutines, see
-  [Lua function as contents](#fzf-live-cont-fnc) for more info.
 
 The `contents` argument is non-optional with the signature:
 ```lua
@@ -383,15 +374,15 @@ Similar to `fzf_exec`, when returning a `table` each item corresponds to an fzf
 line. In the below example fzf will be populated with X number of lines based
 on the number the user types:
 ```lua
-require'fzf-lua'.fzf_live(
-  function(q)
+require 'fzf-lua'.fzf_live(
+  function(args)
+    local q = args[1]
+    if not tonumber(q) then
+      return { "Invalid number: " .. tostring(q) }
+    end
     local lines = {}
-    if tonumber(q) then
-      for i=1,q do
-        table.insert(lines, i)
-      end
-    else
-      table.insert(lines, "Invalid number: " .. q)
+    for i = 1, tonumber(q) do
+      table.insert(lines, tostring(i))
     end
     return lines
   end,
@@ -412,19 +403,23 @@ behind the scenes making sure the UI is free to respond in between inserts:
 
 ```lua
 require'fzf-lua'.fzf_live(
-  function(q)
-    return function(fzf_cb)
+  function(args)
+    local q = args[1]
+    return coroutine.wrap(function(fzf_cb)
+      local co = coroutine.running()
       if tonumber(q) then
         for i=1,q do
-          fzf_cb(i)
+          fzf_cb(i, function() coroutine.resume(co) end)
+          coroutine.yield()
         end
       else
-        fzf_cb("Invalid number: " .. q)
+        fzf_cb("Invalid number: " .. q, function() coroutine.resume(co) end)
+        coroutine.yield()
       end
       -- signal EOF to close the named pipe
       -- and stop fzf's loading indicator
       fzf_cb()
-    end
+    end)
   end,
   {
     prompt = 'Live> ',
@@ -433,42 +428,37 @@ require'fzf-lua'.fzf_live(
 )
 ```
 
-**Note regarding `func_async_callback`**: by default fzf-lua will
-"coroutinify" the callback, this might cause error E5560 when calling certain
-neovim APIs / vimL functions which requires wrapping these calls with
-`vim.schedule` as explained in [`fzf_exec`: Lua as a
-function](#fzf-exec-cont-fnc). We can disable the coroutine by sending
-`func_async_callback = false` as part of our options.
-
 Below is an example of using neovim API inside a reload function:
 > Admittedly this is a useless example but I couldn't think of anything better
 > that required both "live" content and the user of an API
 ```lua
-require'fzf-lua'.fzf_live(
-  function(q)
-    return function(fzf_cb)
-      coroutine.wrap(function()
-        local co = coroutine.running()
-        if tonumber(q) then
-          for i=1,q do
-            -- append our buffer name to the entry
-            -- wrap in vim.schedule to avoid error E5560
+require 'fzf-lua'.fzf_live(
+  function(args)
+    local q = args[1]
+    return coroutine.wrap(function(fzf_cb)
+      local co = coroutine.running()
+      if tonumber(q) then
+        for i = 1, q do
+          vim.schedule(function()
+            local bufs = vim.api.nvim_list_bufs()
+            coroutine.resume(co, bufs)
+          end)
+          local bufs = coroutine.yield()
+          for _, b in ipairs(bufs) do
             vim.schedule(function()
-              local bufname = vim.api.nvim_buf_get_name(0)
-              fzf_cb(i..":"..bufname, function() coroutine.resume(co) end)
+              local name = vim.api.nvim_buf_get_name(b)
+              name = #name > 0 and name or "[No Name]"
+              fzf_cb(string.format("%s. [%d] %s", i, b, name),
+                function() coroutine.resume(co) end)
             end)
-            -- wait here until coroutine.resume is called
             coroutine.yield()
           end
         end
-        fzf_cb()  -- EOF
-      end)()
-    end
+      end
+      fzf_cb() -- EOF
+    end)
   end,
-  {
-    prompt = 'Live> ',
-    func_async_callback = false,
-  }
+  { prompt = 'Live> ' }
 )
 ```
 
@@ -503,8 +493,10 @@ output, the exmaple below utilizes fzf-lua's `make_entry` to add colored file
 icons to the output:
 ```lua
 require'fzf-lua'.fzf_live("rg --column --color=always -- <query>", {
+  file_icons = true, -- Tells fzf-lua to load the file icon sets
+                     -- can also be set to "mini" for "mini.icons"
   fn_transform = function(x)
-    return require'fzf-lua'.make_entry.file(x, {file_icons=true, color_icons=true})
+    return FzfLua.make_entry.file(x, {file_icons=true, color_icons=true})
   end,
 })
 ```
@@ -516,14 +508,15 @@ is formed use a `function` that returns a `string` representing the new
 command:
 ```lua
 require'fzf-lua'.fzf_live(
-  function(q)
-    return "rg --column --color=always -- " .. vim.fn.shellescape(q or '')
+  function(args)
+    return "rg --column --color=always -- " .. vim.fn.shellescape(args[1] or '')
   end,
   {
     fn_transform = function(x)
-      return require'fzf-lua'.make_entry.file(x, {file_icons=true, color_icons=true})
+      return FzfLua.make_entry.file(x, {file_icons=true, color_icons=true})
     end,
     exec_empty_query = true,
+    file_icons = true,
   }
 )
 ```
@@ -540,29 +533,19 @@ Tying it all together let's create our own version of "live grep" with file
 icons and git indicators:
 ```lua
 _G.live_grep = function(opts)
-  local fzf_lua = require'fzf-lua'
   opts = opts or {}
   opts.prompt = "rg> "
-  opts.git_icons = true
   opts.file_icons = true
   opts.color_icons = true
   -- setup default actions for edit, quickfix, etc
-  opts.actions = fzf_lua.defaults.actions.files
+  opts.actions = FzfLua.defaults.actions.files
   -- see preview overview for more info on previewers
   opts.previewer = "builtin"
   opts.fn_transform = function(x)
-    return fzf_lua.make_entry.file(x, opts)
+    return FzfLua.make_entry.file(x, opts)
   end
-  -- we only need 'fn_preprocess' in order to display 'git_icons'
-  -- it runs once before the actual command to get modified files
-  -- 'make_entry.file' uses 'opts.diff_files' to detect modified files
-  -- will probaly make this more straight forward in the future
-  opts.fn_preprocess = function(o)
-    opts.diff_files = fzf_lua.make_entry.preprocess(o).diff_files
-    return opts
-  end
-  return fzf_lua.fzf_live(function(q)
-    return "rg --column --color=always -- " .. vim.fn.shellescape(q or '')
+  return FzfLua.fzf_live(function(args)
+    return "rg --column --color=always -- " .. vim.fn.shellescape(args[1] or '')
   end, opts)
 end
 
