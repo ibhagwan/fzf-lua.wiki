@@ -80,7 +80,7 @@ Wait, but isn't there already a vim/neovim plugin for that,
 ### <a id="differences-fzf.vim">fzf-lua vs fzf.vim</a>
 
 [`fzf.vim`](https://github.com/junegunn/fzf.vim) is a great plugin, it worked
-flawlessly for me for a long time and until I recently I wouldn't have
+flawlessly for me for a long time and until recently I wouldn't have
 considered replacing it.
 
 So what changed? Neovim 0.5 was released with lua programming language as a
