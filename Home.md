@@ -1062,7 +1062,7 @@ that the former will use neovim as a proxy to the `bat` command and
 
 Due to the same reasoning as above `live_grep_native` may be a bit faster than
 `live_grep` as the latter needs to call neovim for each keystroke in order to
-save the search term for the `continue_last_search` option. `live_grep_native`
+save the search term for the `resume` option. `live_grep_native`
 is the closest as possible to a pure shell/terminal version.
 
 ### <a id="media-preview">Can fzf-lua preview media files?</a>
