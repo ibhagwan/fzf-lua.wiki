@@ -859,47 +859,52 @@ on a file will open a diff using
 [`vim-fugitve`](https://github.com/tpope/vim-fugitive)'s `:Gvsplit`:
 
 ```lua
-local list_files_from_branch_action = function(action, selected, o)
-  local file = require('fzf-lua').path.entry_to_file(selected[1], o)
-  local cmd = string.format('%s %s:%s', action, o.args, file.path)
-  vim.cmd(cmd)
+local list_files_from_branch_action = function(action, selected, o, args)
+	local file = require("fzf-lua").path.entry_to_file(selected[1], o)
+	local cmd = string.format("%s %s:%s", action, args, file.path)
+	vim.cmd(cmd)
 end
-vim.api.nvim_create_user_command('ListFilesFromBranch', function(opts)
-  require('fzf-lua').files {
-    cmd = 'git ls-tree -r --name-only ' .. opts.args,
-    prompt = opts.args .. '> ',
-    actions = {
-      ['default'] = function(selected, o)
-        list_files_from_branch_action('Gedit', selected, o)
-      end,
-      ['ctrl-s'] = function(selected, o)
-        list_files_from_branch_action('Gsplit', selected, o)
-      end,
-      ['ctrl-v'] = function(selected, o)
-        list_files_from_branch_action('Gvsplit', selected, o)
-      end,
-    },
-    previewer = false,
-    preview = {
-      type = 'cmd',
-      fn = function(items)
-        local file = require('fzf-lua').path.entry_to_file(items[1])
-        return string.format('git diff %s HEAD -- %s | delta', opts.args, file.path)
-      end,
-    },
-  }
+vim.api.nvim_create_user_command("ListFilesFromBranch", function(opts)
+	require("fzf-lua").files({
+		cmd = "git ls-tree -r --name-only " .. opts.args,
+		prompt = opts.args .. "> ",
+		hidden = false,
+		actions = {
+			["default"] = function(selected, o)
+				list_files_from_branch_action("tab Gsplit", selected, o, opts.args)
+			end,
+			["ctrl-t"] = function(selected, o)
+				list_files_from_branch_action("tab Gsplit", selected, o, opts.args)
+			end,
+			["ctrl-s"] = function(selected, o)
+				list_files_from_branch_action("Gsplit", selected, o, opts.args)
+			end,
+			["ctrl-v"] = function(selected, o)
+				list_files_from_branch_action("Gvsplit", selected, o, opts.args)
+			end,
+		},
+		previewer = false,
+		preview = {
+			type = "cmd",
+			fn = function(items)
+				local file = require("fzf-lua").path.entry_to_file(items[1])
+				return string.format("git show %s:%s | delta", opts.args, file.path)
+			end,
+		},
+	})
 end, {
-  nargs = 1,
-  force = true,
-  complete = function()
-    local branches = vim.fn.systemlist 'git branch --all --sort=-committerdate'
-    if vim.v.shell_error == 0 then
-      return vim.tbl_map(function(x)
-        return x:match('[^%s%*]+'):gsub('^remotes/', '')
-      end, branches)
-    end
-  end,
+	nargs = 1,
+	force = true,
+	complete = function()
+		local branches = vim.fn.systemlist("git branch --sort=-committerdate --format='%(refname:short)'")
+		if vim.v.shell_error == 0 then
+			return vim.tbl_map(function(x)
+				return x:match("[^%s%*]+"):gsub("^remotes/", "")
+			end, branches)
+		end
+	end,
 })
+
 ```
 
 ### <a id="user-examples-issue-459">Prioritize cwd when using `git_files`</a>
