@@ -853,7 +853,7 @@ Credit to @pure-bliss who came up with the idea, described in more detail in
 
 A user command, `:ListFilesFromBranch` that autocompletes branch names from
 the current repo, opening the interface lists all files from a specific branch
-with a preview showing the diff against `HEAD` (powered by
+with a preview showing the file on the specified branch (powered by
 [`dandavison/delta`](https://github.com/dandavison/delta)), pressing `ctrl-v`
 on a file will open a diff using
 [`vim-fugitve`](https://github.com/tpope/vim-fugitive)'s `:Gvsplit`:
@@ -865,10 +865,8 @@ local list_files_from_branch_action = function(action, selected, o, args)
 	vim.cmd(cmd)
 end
 vim.api.nvim_create_user_command("ListFilesFromBranch", function(opts)
-	require("fzf-lua").files({
-		cmd = "git ls-tree -r --name-only " .. opts.args,
-		prompt = opts.args .. "> ",
-		hidden = false,
+	require("fzf-lua").fzf_exec("git ls-tree -r --name-only " .. opts.args, {
+		prompt = opts.args .. " >",
 		actions = {
 			["default"] = function(selected, o)
 				list_files_from_branch_action("tab Gsplit", selected, o, opts.args)
@@ -904,7 +902,6 @@ end, {
 		end
 	end,
 })
-
 ```
 
 ### <a id="user-examples-issue-459">Prioritize cwd when using `git_files`</a>
